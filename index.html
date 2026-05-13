@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Awards</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #000000;
+    --fg:      #f5e000;
+    --pending: #ffffff;
+    --line:    rgba(245,224,0,0.1);
+    --dim:     rgba(245,224,0,0.08);
+    --cat-body: #9a9a9a;
+    --cat-mid:  #6e6e6e;
+    --cat-dark: #1a1a1a;
+    --bubble-bg: #f5e000;
+    --bubble-txt: #000;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:      #ffffff;
+      --fg:      #000000;
+      --pending: #1a6cff;
+      --line:    rgba(0,0,0,0.1);
+      --dim:     rgba(0,0,0,0.06);
+      --cat-body: #888;
+      --cat-mid:  #555;
+      --cat-dark: #111;
+      --bubble-bg: #000;
+      --bubble-txt: #fff;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Press Start 2P', cursive;
+    padding: 64px 40px 120px;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+    width: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── PIXEL CAT + BUBBLE ── */
+  .mascot-wrap {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 72px;
+  }
+
+  .mascot-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .handle {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    opacity: 0.35;
+    padding-top: 8px;
+    align-self: flex-start;
+    text-align: right;
+  }
+
+  .email-copy {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+    opacity: 0.25;
+    margin-top: 8px;
+    cursor: pointer;
+    text-align: right;
+    transition: opacity 0.2s;
+    user-select: none;
+  }
+  .email-copy:hover { opacity: 0.5; }
+  .email-copy.copied { opacity: 0.8; }
+
+  .pixel-cat {
+    image-rendering: pixelated;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: var(--bubble-bg);
+    color: var(--bubble-txt);
+    font-size: 7px;
+    line-height: 1.8;
+    padding: 10px 14px;
+    margin-top: 18px;
+    white-space: nowrap;
+    transition: background 0.3s, color 0.3s;
+    min-width: 72px;
+  }
+  /* 꼬리: 왼쪽 아래 */
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-right: 8px solid var(--bubble-bg);
+    transition: border-right-color 0.3s;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    opacity: 0.3;
+    margin-bottom: 56px;
+  }
+
+  /* ── YEAR GROUP ── */
+  .year-group {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 0 52px;
+    margin-bottom: 52px;
+  }
+
+  .year-label {
+    font-size: 9px;
+    opacity: 0.28;
+    padding-top: 2px;
+    line-height: 2;
+  }
+
+  .year-awards {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    border-left: 1px solid var(--line);
+    padding-left: 36px;
+  }
+
+  .award-name {
+    font-size: 10px;
+    line-height: 1.9;
+    margin-bottom: 8px;
+  }
+
+  .award-prize {
+    font-size: 8px;
+    opacity: 0.4;
+    line-height: 1.9;
+    margin-bottom: 10px;
+  }
+
+  .award-work-title {
+    font-size: 8px;
+    opacity: 0.28;
+    line-height: 1.9;
+    margin-bottom: 4px;
+  }
+
+  .award-category {
+    font-size: 7px;
+    opacity: 0.2;
+    line-height: 1.9;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── DIVIDER ── */
+  .section-gap {
+    height: 1px;
+    background: var(--dim);
+    margin: 64px 0;
+  }
+
+  /* ── PENDING (참가만) ── */
+  .pending-year { color: #888 !important; opacity: 0.6 !important; }
+  .pending-border { border-color: rgba(128,128,128,0.2) !important; }
+
+  .pending .award-name       { color: #666; opacity: 1; }
+  .pending .award-prize      { color: #888; opacity: 1; }
+  .pending .award-work-title { color: #888; opacity: 1; }
+  .pending .award-category   { color: #999; opacity: 1; }
+
+  @media (prefers-color-scheme: dark) {
+    .pending .award-name       { color: #aaa; opacity: 1; }
+    .pending .award-prize      { color: #888; opacity: 1; }
+    .pending .award-work-title { color: #888; opacity: 1; }
+    .pending .award-category   { color: #666; opacity: 1; }
+    .pending-year              { color: #777 !important; opacity: 1 !important; }
+  }
+
+  /* ── COOKING (진행중) ── */
+  .cooking-year { color: #2d8a4e !important; opacity: 0.7 !important; }
+  .cooking-border { border-color: rgba(45,138,78,0.2) !important; }
+
+  .cooking .award-name       { color: #2d8a4e; opacity: 1; }
+  .cooking .award-work-title { color: #2d8a4e; opacity: 0.65; }
+  .cooking .award-category   { color: #2d8a4e; opacity: 0.45; }
+
+  @media (prefers-color-scheme: dark) {
+    .cooking-year { color: #aaff00 !important; opacity: 0.7 !important; }
+    .cooking-border { border-color: rgba(170,255,0,0.15) !important; }
+    .cooking .award-name       { color: #aaff00; opacity: 1; }
+    .cooking .award-work-title { color: #aaff00; opacity: 0.55; }
+    .cooking .award-category   { color: #aaff00; opacity: 0.35; }
+  }
+
+  /* ── LINKS ── */
+  .award-link {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+  }
+  .award-link:hover .award-name {
+    color: #ff6b35;
+    opacity: 1;
+  }
+  @media (prefers-color-scheme: dark) {
+    .award-link:hover .award-name {
+      color: #ff6b35;
+      opacity: 1;
+    }
+  }
+  .award-link .award-name::after {
+    content: ' ↗';
+    font-size: 7px;
+    opacity: 0.3;
+  }
+
+    body {
+      padding: 40px 20px 80px;
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-bottom: max(80px, env(safe-area-inset-bottom));
+    }
+    .year-group { grid-template-columns: 44px 1fr; gap: 0 16px; }
+    .year-awards { padding-left: 16px; }
+    .pixel-cat { width: 64px; height: 64px; }
+    .award-name { font-size: 9px; word-break: keep-all; }
+    .award-work-title { font-size: 7px; word-break: keep-all; }
+    .mascot-wrap { margin-bottom: 52px; }
+    .speech-bubble { font-size: 6px; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PIXEL CAT + SPEECH BUBBLE -->
+<div class="mascot-wrap">
+  <div class="mascot-left">
+    <canvas class="pixel-cat" id="catCanvas" width="20" height="20"></canvas>
+    <div class="speech-bubble" id="bubble"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;">
+    <div class="handle">@ahopeq</div>
+    <div class="email-copy" id="emailBtn">aekku9999@gmail.com</div>
+  </div>
+</div>
+
+<p class="section-title">AWARDS</p>
+
+<!-- ~2022 -->
+<div class="year-group">
+  <div class="year-label">~2022</div>
+  <div class="year-awards">
+    <div>
+      <div class="award-name">Countless submissions and hardships...</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2023 -->
+<div class="year-group">
+  <div class="year-label">2023</div>
+  <div class="year-awards">
+    <div>
+      <div class="award-name">Korea PSA Award</div>
+      <div class="award-prize">— Finalist —</div>
+      <div class="award-work-title">'Drugs aren't playing with dirt.'</div>
+      <div class="award-category">Print Advertising, Copywriting</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2024 -->
+<div class="year-group">
+  <div class="year-label">2024</div>
+  <div class="year-awards">
+    <div>
+      <a class="award-link" href="https://kobaco.co.kr/site/main/archive/advertising/4/14719?cp=1&pageSize=100&sortDirection=DESC&arcUse=true&arcCategory=4&metaCode1=teenager&arcSelected1=false&adtManufactureYear=2024&adtDefaultYear=false" target="_blank">
+        <div class="award-name">Korea PSA Award</div>
+      </a>
+      <div class="award-prize">— Youth Bronze —</div>
+      <div class="award-work-title">'Can you see it well?'</div>
+      <div class="award-category">Print Advertising, Copywriting</div>
+    </div>
+    <div>
+      <a class="award-link" href="https://adp.dcb.or.kr/ibda/winner?category=4&year=2024&page=3" target="_blank">
+        <div class="award-name">International Busan Design Award</div>
+      </a>
+      <div class="award-prize">— Youth Idea —</div>
+      <div class="award-work-title">'Underline the important parts.'</div>
+      <div class="award-category">Communication Design, Marketing, Copywriting</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2025 -->
+<div class="year-group">
+  <div class="year-label">2025</div>
+  <div class="year-awards">
+    <div>
+      <div class="award-name">Korea PSA Award</div>
+      <div class="award-prize">— Finalist —</div>
+      <div class="award-work-title">'For Some, Summer Means Bathing In Sweat.'</div>
+      <div class="award-category">Print Advertising, Copywriting</div>
+    </div>
+    <div>
+      <a class="award-link" href="https://adp.dcb.or.kr/ibda/winner?category=4&year=2025&page=2" target="_blank">
+        <div class="award-name">International Busan Design Award</div>
+      </a>
+      <div class="award-prize">— Youth Idea —</div>
+      <div class="award-work-title">'The "BBADUN" rebranding of Korean baseball's passion'</div>
+      <div class="award-category">Rebranding, Sport Marketing, Copywriting</div>
+    </div>
+    <div>
+      <a class="award-link" href="https://award.kidp.or.kr/Exhibit/index_gd_view.do?idx_exhibit=47483" target="_blank">
+        <div class="award-name">60th Korea International Design Award</div>
+      </a>
+      <div class="award-prize">— Youth Special —</div>
+      <div class="award-work-title">'Can you see it well?'</div>
+      <div class="award-category">Print Advertising, Copywriting</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<p class="section-title">AWARDS (THEY TOOK MY ENTRY FEE, AT LEAST I SUBMITTED)</p>
+
+<!-- 2024 pending -->
+<div class="year-group">
+  <div class="year-label pending-year">2024</div>
+  <div class="year-awards pending-border">
+    <div class="pending">
+      <div class="award-name">MAD STARS</div>
+      <div class="award-work-title">'BAND-AID Board'</div>
+      <div class="award-category">Marketing</div>
+    </div>
+    <div class="pending">
+      <div class="award-name">Sports Marketing Idea Challenge</div>
+      <div class="award-work-title">'Adventure DINOS'</div>
+      <div class="award-category">Marketing</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2026 -->
+<div class="year-group">
+  <div class="year-label pending-year">2026</div>
+  <div class="year-awards pending-border">
+    <div class="pending">
+      <div class="award-name">D&AD New Blood Awards</div>
+      <div class="award-work-title">'Twixfer Pack'</div>
+      <div class="award-category">Marketing, Copywriting</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<p class="section-title">AWARDS (CURRENTLY COOKING)</p>
+
+<!-- 2026 cooking -->
+<div class="year-group">
+  <div class="year-label cooking-year">2026</div>
+  <div class="year-awards cooking-border">
+    <div class="cooking">
+      <div class="award-name">KOSAC 2026</div>
+      <div class="award-work-title">'MIRINAE茶'</div>
+      <div class="award-category">Marketing, Copywriting</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PIXEL CAT DRAW ──
+const canvas = document.getElementById('catCanvas');
+const ctx = canvas.getContext('2d');
+
+const map = [
+  ['bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','B','B','B','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','B','bg','bg','bg','bg','bg','bg','M','M','M','M','B','bg','bg','bg'],
+  ['bg','bg','bg','bg','B','M','M','B','B','B','B','M','M','M','M','M','B','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','M','M','M','M','M','M','M','M','M','M','M','B','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','D','D','M','D','D','D','D','D','D','D','M','B','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','D','D','D','D','D','D','M','D','D','M','M','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','M','M','M','D','D','D','M','M','M','M','M','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','M','B','M','M','D','D','D','M','M','M','B','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','B','M','B','D','M','M','M','D','M','M','M','B','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','M','M','M','M','D','D','D','M','M','M','M','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','B','B','M','M','D','D','D','D','M','M','M','M','B','bg','bg','bg','bg'],
+  ['bg','bg','bg','B','B','M','M','M','D','D','D','M','M','M','B','B','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','B','M','M','M','D','D','M','M','M','B','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','B','B','bg','M','M','M','M','M','M','B','bg','B','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','bg','bg','B','M','M','M','B','bg','bg','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','bg','bg','bg','B','B','B','B','B','B','bg','bg','bg','bg','bg','bg','bg'],
+  ['bg','bg','bg','bg','B','M','M','M','M','M','M','M','M','M','B','B','bg','bg','bg','bg'],
+];
+
+function drawCat() {
+  ctx.clearRect(0, 0, 20, 20);
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const colors = {
+    B: isDark ? '#9a9a9a' : '#888888',
+    M: isDark ? '#6e6e6e' : '#555555',
+    D: isDark ? '#1a1a1a' : '#111111',
+  };
+  map.forEach((row, y) => {
+    row.forEach((v, x) => {
+      if (v === 'bg') return;
+      ctx.fillStyle = colors[v];
+      ctx.fillRect(x, y, 1, 1);
+    });
+  });
+}
+
+drawCat();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCat);
+
+// 타이핑 효과
+const bubble = document.getElementById('bubble');
+const quotes = [
+  'My works.',
+  'Still alive.',
+  'Trying my best.',
+  'Send help.',
+  'Entry fee: gone.',
+  'More to come.',
+  'Don\'t scroll away.',
+  'I made these.',
+  'Copywriting is fun.',
+  'plz hire me.',
+];
+let typing = false;
+
+function typeText(text) {
+  if (typing) return;
+  typing = true;
+  bubble.textContent = '';
+  let i = 0;
+  function step() {
+    if (i <= text.length) {
+      bubble.textContent = text.slice(0, i) + (i < text.length ? '▮' : '');
+      i++;
+      setTimeout(step, i === 1 ? 0 : 80);
+    } else {
+      typing = false;
+    }
+  }
+  step();
+}
+
+// 이메일 복사
+const emailBtn = document.getElementById('emailBtn');
+emailBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText('aekku9999@gmail.com').then(() => {
+    emailBtn.textContent = 'copied!';
+    emailBtn.classList.add('copied');
+    setTimeout(() => {
+      emailBtn.textContent = 'aekku9999@gmail.com';
+      emailBtn.classList.remove('copied');
+    }, 2000);
+  });
+});
+
+// 첫 로딩
+typeText('My works.');
+
+// 호랑이 클릭
+canvas.style.cursor = 'pointer';
+canvas.addEventListener('click', () => {
+  const q = quotes[Math.floor(Math.random() * quotes.length)];
+  typeText(q);
+});
+
+</script>
+</body>
+</html>
